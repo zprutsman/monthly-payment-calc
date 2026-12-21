@@ -15,10 +15,14 @@ Paste this where the calculator should appear. It never needs to change:
 
 ### If `<script>` tags aren't supported
 
-Put the container in the page's HTML area:
+Put the container in the page's HTML area. The Windermere page editor strips
+HTML that isn't wrapped in a `<section>`, and the fallback text keeps the div
+from being dropped as empty (it disappears once the calculator loads):
 
 ```html
-<div id="mortgage-calculator"></div>
+<section>
+  <div id="mortgage-calculator">Loading mortgage calculator…</div>
+</section>
 ```
 
 and this in its JavaScript area:
@@ -35,7 +39,9 @@ and this in its JavaScript area:
 ```
 
 It doesn't matter which runs first: the calculator waits up to 30 seconds for
-the container to appear.
+the container to appear. It also accepts `class="mortgage-calculator"` in case
+an editor strips the id. Look for `[mortgage-calculator]` messages in the
+browser console when troubleshooting.
 
 The calculator renders inside a Shadow DOM, so the page's CSS can't affect it
 and no extra styles are needed. It adapts to the width of its container.

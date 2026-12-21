@@ -10,12 +10,14 @@
 //
 // The calculator renders inside a Shadow DOM so the host page's CSS can't
 // break it and its CSS can't leak onto the host page.
-import { StrictMode } from "react";
+import { Component, StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import styles from "./styles.css?inline";
 
-const HOST_ID = "mortgage-calculator";
+// The container can be found by id or by class (some page builders strip ids).
+const HOST_SELECTOR = "#mortgage-calculator, .mortgage-calculator";
+const LOG = "[mortgage-calculator]";
 const FONT_URL =
   "https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600&display=swap";
 
@@ -34,6 +36,27 @@ function parseRate(value) {
   return n > 0 && n < 20 ? n : undefined;
 }
 
+// Attaching the shadow root hides the container's fallback text, so if the
+// app ever crashes, show a message instead of leaving a blank space.
+class ErrorBoundary extends Component {
+  state = { failed: false };
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+  componentDidCatch(error) {
+    console.error(`${LOG} Crashed:`, error);
+  }
+  render() {
+    return this.state.failed ? (
+      <p style={{ font: "16px sans-serif", color: "#414042" }}>
+        The mortgage calculator couldn't load. Please refresh the page.
+      </p>
+    ) : (
+      this.props.children
+    );
+  }
+}
+
 function mount(host) {
   if (host.shadowRoot) return; // already mounted (script included twice)
 
@@ -46,9 +69,12 @@ function mount(host) {
 
   createRoot(container).render(
     <StrictMode>
-      <App rateOverride={parseRate(host.dataset.rate)} />
+      <ErrorBoundary>
+        <App rateOverride={parseRate(host.dataset.rate)} />
+      </ErrorBoundary>
     </StrictMode>
   );
+  console.info(`${LOG} Mounted.`);
 }
 
 // Page builders may run this script before the widget's HTML is on the page,
@@ -56,11 +82,12 @@ function mount(host) {
 const WAIT_MS = 30000;
 
 function start() {
-  const host = document.getElementById(HOST_ID);
+  console.info(`${LOG} Script loaded, looking for the container.`);
+  const host = document.querySelector(HOST_SELECTOR);
   if (host) return mount(host);
 
   const observer = new MutationObserver(() => {
-    const el = document.getElementById(HOST_ID);
+    const el = document.querySelector(HOST_SELECTOR);
     if (el) {
       observer.disconnect();
       clearTimeout(timer);
@@ -70,7 +97,10 @@ function start() {
   observer.observe(document.documentElement, { childList: true, subtree: true });
   const timer = setTimeout(() => {
     observer.disconnect();
-    console.warn(`[mortgage-calculator] No element with id="${HOST_ID}" found.`);
+    console.warn(
+      `${LOG} No container found. Add <div id="mortgage-calculator"></div> ` +
+        `(or class="mortgage-calculator") to the page.`
+    );
   }, WAIT_MS);
 }
 
