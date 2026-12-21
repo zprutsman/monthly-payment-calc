@@ -13,7 +13,6 @@ describe("App", () => {
     expect(screen.getByLabelText("Interest Rate %").value).toBe("7");
     // $320k loan at 7%: $2,128.97 P&I + $366.67 tax + $166.67 insurance
     expect(amount()).toBe("$2,662");
-    expect(screen.getByText(/week of Dec 17, 2026/)).toBeTruthy();
   });
 
   it("switches to the 15-year rate for shorter terms until the rate is edited", () => {
@@ -31,7 +30,8 @@ describe("App", () => {
   it("honors a rate override from the embed", () => {
     render(<App rates={rates} rateOverride={5.5} />);
     expect(screen.getByLabelText("Interest Rate %").value).toBe("5.5");
-    expect(screen.queryByText(/Freddie Mac/)).toBeNull();
+    fireEvent.change(screen.getByLabelText("Mortgage Term"), { target: { value: "15" } });
+    expect(screen.getByLabelText("Interest Rate %").value).toBe("5.5");
   });
 
   it("re-estimates tax and insurance from price until they are edited", () => {

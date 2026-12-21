@@ -4,7 +4,7 @@ import Slider from "./components/Slider";
 import PaymentSummary from "./components/PaymentSummary";
 import BreakdownChart from "./components/BreakdownChart";
 import { calculateMortgage } from "./lib/mortgage";
-import { formatCurrency, formatDate } from "./lib/format";
+import { formatCurrency } from "./lib/format";
 import marketRates from "./rates.json";
 
 // Estimates used until the visitor types their own tax / insurance amounts.
@@ -13,9 +13,8 @@ const INSURANCE_RATE = 0.005;
 const TERMS = [30, 20, 15, 10];
 
 /** Freddie Mac publishes 30- and 15-year averages; use the closer one. */
-const benchmarkYears = (years) => (years <= 15 ? 15 : 30);
 const marketRateFor = (rates, years) =>
-  benchmarkYears(years) === 15 ? rates.rate15 : rates.rate30;
+  years <= 15 ? rates.rate15 : rates.rate30;
 
 /**
  * @param rates        Weekly market rates (defaults to the auto-updated rates.json).
@@ -181,19 +180,6 @@ export default function App({ rates = marketRates, rateOverride }) {
             ]}
           />
         </div>
-
-        <p className="mc-footnote">
-          * Down payments under 20% usually require private mortgage insurance
-          (PMI). PMI and HOA fees are not included.
-          {rateOverride === undefined && (
-            <>
-              {" "}
-              The default interest rate is the Freddie Mac national average for a{" "}
-              {benchmarkYears(years)}-year fixed mortgage, week of{" "}
-              {formatDate(rates.asOf)}.
-            </>
-          )}
-        </p>
       </div>
     </div>
   );
