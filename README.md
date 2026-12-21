@@ -13,6 +13,30 @@ Paste this where the calculator should appear. It never needs to change:
 <script src="https://monthly-payment-calc.onrender.com/calculator.js" defer></script>
 ```
 
+### If `<script>` tags aren't supported
+
+Put the container in the page's HTML area:
+
+```html
+<div id="mortgage-calculator"></div>
+```
+
+and this in its JavaScript area:
+
+```js
+(function () {
+  var src = "https://monthly-payment-calc.onrender.com/calculator.js";
+  if (document.querySelector('script[src="' + src + '"]')) return;
+  var script = document.createElement("script");
+  script.src = src;
+  script.async = true;
+  document.head.appendChild(script);
+})();
+```
+
+It doesn't matter which runs first: the calculator waits up to 30 seconds for
+the container to appear.
+
 The calculator renders inside a Shadow DOM, so the page's CSS can't affect it
 and no extra styles are needed. It adapts to the width of its container.
 

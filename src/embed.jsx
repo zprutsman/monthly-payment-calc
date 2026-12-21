@@ -3,6 +3,8 @@
 //   <div id="mortgage-calculator"></div>
 //   <script src="https://monthly-payment-calc.onrender.com/calculator.js" defer></script>
 //
+// Or, where <script> tags aren't allowed, load it from JS (see README).
+//
 // Optional: <div id="mortgage-calculator" data-rate="6.875"> pins the default
 // interest rate instead of using the weekly Freddie Mac average.
 //
@@ -32,12 +34,7 @@ function parseRate(value) {
   return n > 0 && n < 20 ? n : undefined;
 }
 
-function mount() {
-  const host = document.getElementById(HOST_ID);
-  if (!host) {
-    console.warn(`[mortgage-calculator] No element with id="${HOST_ID}" found.`);
-    return;
-  }
+function mount(host) {
   if (host.shadowRoot) return; // already mounted (script included twice)
 
   loadFont();
@@ -54,8 +51,31 @@ function mount() {
   );
 }
 
+// Page builders may run this script before the widget's HTML is on the page,
+// so if the container isn't there yet, watch for it to be added.
+const WAIT_MS = 30000;
+
+function start() {
+  const host = document.getElementById(HOST_ID);
+  if (host) return mount(host);
+
+  const observer = new MutationObserver(() => {
+    const el = document.getElementById(HOST_ID);
+    if (el) {
+      observer.disconnect();
+      clearTimeout(timer);
+      mount(el);
+    }
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+  const timer = setTimeout(() => {
+    observer.disconnect();
+    console.warn(`[mortgage-calculator] No element with id="${HOST_ID}" found.`);
+  }, WAIT_MS);
+}
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", mount);
+  document.addEventListener("DOMContentLoaded", start);
 } else {
-  mount();
+  start();
 }
