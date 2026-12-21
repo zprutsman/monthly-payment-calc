@@ -1,70 +1,59 @@
-# Getting Started with Create React App
+# Mortgage Payment Calculator
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+An embeddable monthly-payment calculator for the Windermere website. It shows
+the first month's payment broken into principal, interest, insurance and taxes,
+plus total interest over the life of the loan.
 
-## Available Scripts
+## Embedding it on a page
 
-In the project directory, you can run:
+Paste this where the calculator should appear. It never needs to change:
 
-### `npm start`
+```html
+<div id="mortgage-calculator"></div>
+<script src="https://monthly-payment-calc.onrender.com/calculator.js" defer></script>
+```
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+The calculator renders inside a Shadow DOM, so the page's CSS can't affect it
+and no extra styles are needed. It adapts to the width of its container.
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+## Interest rate
 
-### `npm test`
+The default rate updates automatically. Each week a GitHub Action
+([update-rate.yml](.github/workflows/update-rate.yml)) fetches the Freddie Mac
+national average (30-year and 15-year fixed) from FRED, commits it to
+[src/rates.json](src/rates.json), and Render redeploys. Terms of 15 years or
+less use the 15-year average; longer terms use the 30-year average.
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+To update it right away: GitHub → **Actions** → **Update mortgage rate** →
+**Run workflow**, or run `npm run update-rate` locally and commit.
 
-### `npm run build`
+To pin a specific rate instead, add `data-rate` to the embed (no code change or
+deploy needed). Remove it to go back to the weekly average:
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+```html
+<div id="mortgage-calculator" data-rate="6.875"></div>
+```
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## Development
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+Requires Node 22.13+.
 
-### `npm run eject`
+```sh
+npm install
+npm run dev      # dev server at /dev.html (includes clashing page styles on purpose)
+npm test         # unit + component tests
+npm run build    # outputs build/calculator.js and a preview page build/index.html
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+| Path | What it is |
+| --- | --- |
+| `src/embed.jsx` | Entry point: finds `#mortgage-calculator`, mounts the app in a Shadow DOM |
+| `src/App.jsx` | Inputs, state and layout |
+| `src/lib/mortgage.js` | Payment math (tested in `mortgage.test.js`) |
+| `src/styles.css` | All styles (scoped to the Shadow DOM) |
+| `src/rates.json` | Current market rates, written by `scripts/update-rate.mjs` |
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+## Deployment
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
-
-### Code Splitting
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
-
-### Analyzing the Bundle Size
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
-
-### Making a Progressive Web App
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
-
-### Advanced Configuration
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
-
-### Deployment
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
-
-### `npm run build` fails to minify
-
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+Render (static site) builds on every push to `main`:
+build command `npm install && npm run build`, publish directory `build`.

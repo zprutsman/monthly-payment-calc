@@ -1,0 +1,403 @@
+/* Rendered inside a Shadow DOM: these rules only affect the calculator. */
+
+:host {
+  all: initial; /* stop the host page's inherited fonts/colors leaking in */
+  display: block;
+}
+
+.mc {
+  --navy: #002a4e;
+  --text: #414042;
+  --muted: #5e6367;
+  --panel: #f1f1f2;
+  --border: #c4c5c6;
+  --blue: #009cde;
+  --olive: #929236;
+  --orange: #e65526;
+  --teal: #5ac0b1;
+
+  container-type: inline-size;
+  font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+.mc *,
+.mc *::before,
+.mc *::after {
+  box-sizing: border-box;
+}
+
+.mc p,
+.mc h2,
+.mc ul {
+  margin: 0;
+  padding: 0;
+}
+
+.mc-layout {
+  max-width: 1060px;
+  margin: 0 auto;
+}
+
+/* ---------- Input panels ---------- */
+
+.mc-inputs {
+  display: grid;
+  grid-template-columns: 2fr 1fr 0.85fr;
+  gap: 10px;
+}
+
+.mc-panel {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 14px 8% 18px;
+  background: var(--panel);
+}
+
+.mc-panel-label {
+  padding-left: 6px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mc-panel-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mc-down-amount {
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* ---------- Number field ---------- */
+
+.mc-field {
+  display: flex;
+  align-items: center;
+  height: 32px;
+  padding: 0 8px 0 14px;
+  background: #fff;
+  border: 1px solid var(--border);
+  cursor: text;
+}
+
+.mc-field:focus-within,
+.mc-select:focus-visible {
+  outline: none;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 2px rgb(0 156 222 / 25%);
+}
+
+.mc-field input {
+  min-width: 2ch;
+  height: 100%;
+  padding: 0 4px;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  font: inherit;
+  font-weight: 600;
+  color: var(--navy);
+}
+
+.mc-field-affix {
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.mc-field-spacer {
+  flex: 1;
+}
+
+.mc-field--compact {
+  width: 92px;
+  flex: none;
+}
+
+.mc-field--cost {
+  width: 124px;
+}
+
+.mc-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-left: 6px;
+}
+
+.mc-stepper button {
+  display: block;
+  padding: 1px 3px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  line-height: 0;
+  cursor: pointer;
+}
+
+.mc-stepper button:hover {
+  color: var(--navy);
+}
+
+.mc-stepper svg {
+  display: block;
+  width: 10px;
+  height: 6px;
+}
+
+/* ---------- Slider ---------- */
+
+.mc-slider {
+  --track: linear-gradient(to right, var(--blue) 0 var(--fill), transparent var(--fill)),
+    repeating-linear-gradient(to right, transparent 0 calc(25% - 1px), rgb(0 0 0 / 18%) calc(25% - 1px) 25%),
+    linear-gradient(#e2e3e4, #f4f4f5);
+
+  width: 100%;
+  height: 18px;
+  margin: 2px 0 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.mc-slider:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.mc-slider::-webkit-slider-runnable-track {
+  height: 8px;
+  border: 1px solid #b5b6b7;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.mc-slider::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+  -webkit-appearance: none;
+}
+
+.mc-slider::-moz-range-track {
+  height: 8px;
+  border: 1px solid #b5b6b7;
+  border-radius: 4px;
+  background: var(--track);
+}
+
+.mc-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--blue);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 30%);
+}
+
+/* ---------- Term / insurance / taxes row ---------- */
+
+.mc-costs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+  margin-top: 10px;
+  padding: 12px 5%;
+  background: var(--panel);
+}
+
+.mc-cost {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.mc-cost label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.mc-select {
+  width: 124px;
+  height: 32px;
+  padding: 0 30px 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 0;
+  background: #fff
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath d='M0 6 L5 0 L10 6 Z M0 8 L5 14 L10 8 Z' fill='%235e6367'/%3E%3C/svg%3E")
+    no-repeat right 10px center / 10px 14px;
+  font: inherit;
+  font-weight: 600;
+  color: var(--navy);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+/* ---------- Results ---------- */
+
+.mc-intro {
+  max-width: 940px;
+  margin: 28px 0 24px !important;
+  font-weight: 500;
+}
+
+.mc-results {
+  display: grid;
+  grid-template-columns: minmax(240px, 280px) 24px 1fr;
+  gap: 28px;
+  align-items: stretch;
+}
+
+.mc-summary {
+  align-self: center;
+  text-align: center;
+}
+
+.mc-summary-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.mc-summary-title::before,
+.mc-summary-title::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid #8d8f91;
+}
+
+.mc-summary-amount {
+  padding: 8px 0 14px !important;
+  border-bottom: 1px solid #8d8f91;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--navy);
+}
+
+.mc-summary-interest {
+  margin-top: 10px !important;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.mc-summary-interest strong {
+  margin-left: 4px;
+  font-size: 16px;
+  color: var(--navy);
+}
+
+.mc-brace {
+  width: 100%;
+  height: 100%;
+  color: var(--blue);
+}
+
+.mc-bars {
+  --min: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  list-style: none;
+}
+
+.mc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: calc(var(--min) + (100% - var(--min)) * var(--ratio));
+  height: 34px;
+  padding: 0 28px 0 18px;
+  color: #fff;
+  white-space: nowrap;
+  transition: width 0.4s ease;
+}
+
+.mc-bar--principal { background: var(--blue); }
+.mc-bar--interest { background: var(--olive); }
+.mc-bar--insurance { background: var(--orange); }
+.mc-bar--tax { background: var(--teal); }
+
+.mc-bar-label {
+  font-weight: 500;
+}
+
+.mc-bar-value {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.mc-footnote {
+  max-width: 940px;
+  margin-top: 28px !important;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* ---------- Narrow containers (phones, sidebars) ---------- */
+
+@container (max-width: 760px) {
+  .mc-inputs {
+    grid-template-columns: 1fr;
+  }
+
+  .mc-costs {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .mc-cost {
+    justify-content: space-between;
+  }
+
+  .mc-results {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .mc-summary {
+    width: 100%;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .mc-brace {
+    display: none;
+  }
+
+  .mc-bars {
+    --min: 150px;
+  }
+
+  .mc-bar {
+    padding: 0 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mc-bar {
+    transition: none;
+  }
+}
